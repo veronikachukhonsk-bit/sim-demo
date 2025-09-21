@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Эмуляция — форма входа (Учебная)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;padding:20px;max-width:700px;margin:auto;background:#fafafa}
+  .card{border:1px solid #ddd;padding:18px;border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+  label{display:block;margin-top:10px}
+  input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:4px}
+  button{margin-top:12px;padding:10px 14px;border-radius:6px;border:0;background:#2d7;cursor:pointer}
+  .note{margin-top:12px;color:#555}
+  a.small{display:inline-block;margin-top:8px;color:#0366d6;text-decoration:none}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>Подтверждение доступа — учебная форма</h2>
+    <p>Это безопасная учебная страница. Введённые данные сохраняются <strong>только локально</strong> в браузере и не отправляются в интернет.</p>
+
+    <form id="simForm">
+      <label>Логин / e-mail
+        <input id="login" required placeholder="example@mail.ru" />
+      </label>
+      <label>Пароль (эмулируемый)
+        <input id="password" required placeholder="••••••••" />
+      </label>
+      <button type="submit">Подтвердить и скачать</button>
+    </form>
+
+    <div class="note" id="msg" style="display:none">Спасибо — файл отправлен (симуляция). Откройте страницу просмотра, чтобы увидеть данные.</div>
+    <a class="small" href="sim_phish_viewer.html">Открыть страницу просмотра (только локально)</a>
+  </div>
+
+<script>
+(function(){
+  const form = document.getElementById('simForm');
+  const msg = document.getElementById('msg');
+
+  function loadEntries(){ try { return JSON.parse(localStorage.getItem('sim_phish_entries')||'[]') } catch(e){ return [] } }
+  function saveEntries(a){ localStorage.setItem('sim_phish_entries', JSON.stringify(a)) }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const login = document.getElementById('login').value.trim();
+    const password = document.getElementById('password').value;
+    if(!login||!password) return;
+    const entries = loadEntries();
+    entries.push({t:new Date().toLocaleString(), login, password});
+    saveEntries(entries);
+    msg.style.display = 'block';
+    setTimeout(()=>msg.style.display='none',2000);
+    form.reset();
+  });
+})();
+</script>
+</body>
+</html>
